@@ -5,8 +5,7 @@ from app.models import UserRole, UserStatus, GroupRole, GroupStatus
 
 # Base configuration for ORM models
 class ORMModel(BaseModel):
-    class Config:
-        orm_mode = True
+    model_config = {"from_attributes": True}
 
 # User Schemas
 class UserBase(ORMModel):

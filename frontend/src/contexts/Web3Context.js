@@ -1,14 +1,20 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import detectEthereumProvider from '@metamask/detect-provider';
-import Web3 from 'web3';
-import toast from 'react-hot-toast';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
+import detectEthereumProvider from "@metamask/detect-provider";
+import Web3 from "web3";
+import toast from "react-hot-toast";
 
 const Web3Context = createContext();
 
 export const useWeb3 = () => {
   const context = useContext(Web3Context);
   if (!context) {
-    throw new Error('useWeb3 must be used within a Web3Provider');
+    throw new Error("useWeb3 must be used within a Web3Provider");
   }
   return context;
 };
@@ -24,7 +30,7 @@ export const Web3Provider = ({ children }) => {
     if (accounts.length === 0) {
       setAccount(null);
       setIsConnected(false);
-      toast.success('Wallet disconnected');
+      toast.success("Wallet disconnected");
     } else {
       setAccount(accounts[0]);
       setIsConnected(true);
@@ -40,54 +46,58 @@ export const Web3Provider = ({ children }) => {
     try {
       // First try to detect MetaMask
       const provider = await detectEthereumProvider();
-      
+
       if (provider) {
         const web3Instance = new Web3(provider);
         setWeb3(web3Instance);
-        
+
         // Check if already connected
         const accounts = await web3Instance.eth.getAccounts();
         if (accounts.length > 0) {
           setAccount(accounts[0]);
           setIsConnected(true);
         }
-        
+
         // Get chain ID
         const chainId = await web3Instance.eth.getChainId();
         setChainId(chainId);
-        
+
         // Listen for account changes
-        provider.on('accountsChanged', handleAccountsChanged);
-        provider.on('chainChanged', handleChainChanged);
-        
-        console.log('Connected to MetaMask');
+        provider.on("accountsChanged", handleAccountsChanged);
+        provider.on("chainChanged", handleChainChanged);
+
+        console.log("Connected to MetaMask");
       } else {
-        // Fallback to Ganache if MetaMask is not available
-        console.log('MetaMask not found, trying to connect to Ganache...');
-        const ganacheProvider = 'http://127.0.0.1:7545';
-        const web3Instance = new Web3(ganacheProvider);
-        
+        // Fallback to local Hardhat node if MetaMask is not available
+        console.log(
+          "MetaMask not found, trying to connect to local Hardhat node..."
+        );
+        const hardhatProvider = "http://127.0.0.1:8545";
+        const web3Instance = new Web3(hardhatProvider);
+
         try {
           // Test the connection
           const accounts = await web3Instance.eth.getAccounts();
           setWeb3(web3Instance);
-          
+
           if (accounts.length > 0) {
             setAccount(accounts[0]);
             setIsConnected(true);
             const chainId = await web3Instance.eth.getChainId();
             setChainId(chainId);
-            toast.success('Connected to Ganache!');
-            console.log('Connected to Ganache with account:', accounts[0]);
+            toast.success("Connected to Hardhat local node!");
+            console.log("Connected to Hardhat with account:", accounts[0]);
           }
-        } catch (ganacheError) {
-          console.error('Ganache connection failed:', ganacheError);
-          toast.error('Please start Ganache on port 7545 or install MetaMask!');
+        } catch (hardhatError) {
+          console.error("Hardhat connection failed:", hardhatError);
+          toast.error(
+            "Please start Hardhat node on port 8545 or install MetaMask!"
+          );
         }
       }
     } catch (error) {
-      console.error('Error initializing Web3:', error);
-      toast.error('Failed to initialize Web3');
+      console.error("Error initializing Web3:", error);
+      toast.error("Failed to initialize Web3");
     }
   }, [handleAccountsChanged, handleChainChanged]);
 
@@ -98,7 +108,7 @@ export const Web3Provider = ({ children }) => {
 
   const connectWallet = async () => {
     if (!web3) {
-      toast.error('Web3 not initialized');
+      toast.error("Web3 not initialized");
       return;
     }
 
@@ -107,24 +117,24 @@ export const Web3Provider = ({ children }) => {
       if (window.ethereum) {
         // MetaMask connection
         const accounts = await window.ethereum.request({
-          method: 'eth_requestAccounts',
+          method: "eth_requestAccounts",
         });
-        
+
         setAccount(accounts[0]);
         setIsConnected(true);
-        toast.success('Wallet connected successfully!');
+        toast.success("Wallet connected successfully!");
       } else {
-        // Ganache connection - just use the first account
+        // Hardhat local node connection - just use the first account
         const accounts = await web3.eth.getAccounts();
         if (accounts.length > 0) {
           setAccount(accounts[0]);
           setIsConnected(true);
-          toast.success('Connected to Ganache account!');
+          toast.success("Connected to Hardhat local account!");
         }
       }
     } catch (error) {
-      console.error('Error connecting wallet:', error);
-      toast.error('Failed to connect wallet');
+      console.error("Error connecting wallet:", error);
+      toast.error("Failed to connect wallet");
     } finally {
       setIsLoading(false);
     }
@@ -133,67 +143,69 @@ export const Web3Provider = ({ children }) => {
   const disconnectWallet = () => {
     setAccount(null);
     setIsConnected(false);
-    toast.success('Wallet disconnected');
+    toast.success("Wallet disconnected");
   };
 
-  const switchToGanache = async () => {
+  const switchToHardhat = async () => {
     if (window.ethereum) {
       try {
         await window.ethereum.request({
-          method: 'wallet_addEthereumChain',
-          params: [{
-            chainId: '0x539', // 1337 in hex (Ganache default)
-            chainName: 'Ganache Local',
-            nativeCurrency: {
-              name: 'ETH',
-              symbol: 'ETH',
-              decimals: 18
+          method: "wallet_addEthereumChain",
+          params: [
+            {
+              chainId: "0x7A69", // 31337 in hex (Hardhat default)
+              chainName: "Hardhat Local",
+              nativeCurrency: {
+                name: "ETH",
+                symbol: "ETH",
+                decimals: 18,
+              },
+              rpcUrls: ["http://127.0.0.1:8545"],
+              blockExplorerUrls: null,
             },
-            rpcUrls: ['http://127.0.0.1:7545'],
-            blockExplorerUrls: null
-          }]
+          ],
         });
-        toast.success('Switched to Ganache network!');
+        toast.success("Switched to Hardhat local network!");
       } catch (error) {
-        console.error('Error switching to Ganache:', error);
-        toast.error('Failed to switch to Ganache network');
+        console.error("Error switching to Hardhat:", error);
+        toast.error("Failed to switch to Hardhat network");
       }
     }
   };
 
   const getBalance = async (address) => {
-    if (!web3 || !address) return '0';
+    if (!web3 || !address) return "0";
     try {
       const balance = await web3.eth.getBalance(address);
-      return web3.utils.fromWei(balance, 'ether');
+      return web3.utils.fromWei(balance, "ether");
     } catch (error) {
-      console.error('Error getting balance:', error);
-      return '0';
+      console.error("Error getting balance:", error);
+      return "0";
     }
   };
 
   const sendTransaction = async (transaction) => {
     if (!web3 || !account) {
-      toast.error('Wallet not connected');
+      toast.error("Wallet not connected");
       return;
     }
 
     try {
       const result = await web3.eth.sendTransaction({
         from: account,
-        ...transaction
+        ...transaction,
       });
-      toast.success('Transaction sent successfully!');
+      toast.success("Transaction sent successfully!");
       return result;
     } catch (error) {
-      console.error('Transaction failed:', error);
-      toast.error('Transaction failed');
+      console.error("Transaction failed:", error);
+      toast.error("Transaction failed");
       throw error;
     }
   };
 
   const formatAddress = (address) => {
-    if (!address) return '';
+    if (!address) return "";
     return `${address.slice(0, 6)}...${address.slice(-4)}`;
   };
 
@@ -205,15 +217,11 @@ export const Web3Provider = ({ children }) => {
     chainId,
     connectWallet,
     disconnectWallet,
-    switchToGanache,
+    switchToHardhat,
     getBalance,
     sendTransaction,
     formatAddress,
   };
 
-  return (
-    <Web3Context.Provider value={value}>
-      {children}
-    </Web3Context.Provider>
-  );
+  return <Web3Context.Provider value={value}>{children}</Web3Context.Provider>;
 };
