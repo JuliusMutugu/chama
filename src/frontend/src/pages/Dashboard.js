@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, TrendingUp, PiggyBank, ArrowRight } from 'lucide-react';
+import { Users, TrendingUp, PiggyBank, ArrowRight, Globe, Shield } from 'lucide-react';
 import { Grid, Card, Title, Tab, TabList, TabGroup } from '@tremor/react';
 import { Link } from 'react-router-dom';
 import StatsCard from '../components/dashboard/StatsCard';
@@ -7,7 +7,12 @@ import ContributionChart from '../components/dashboard/ContributionChart';
 import NextPayoutCard from '../components/dashboard/NextPayoutCard';
 import GroupsTable from '../components/dashboard/GroupsTable';
 import PayoutDistributionChart from '../components/dashboard/PayoutDistributionChart';
+import CurveYieldDashboard from '../components/dashboard/CurveYieldDashboard';
+import HackathonLiveStatus from '../components/HackathonLiveStatus';
 import Web3Status from '../components/Web3Status';
+import Web3WalletManager from '../components/Web3WalletManager';
+import RealWorldSolutions from '../components/RealWorldSolutions';
+import DemoRealWorldIntegration from '../components/DemoRealWorldIntegration';
 
 const Dashboard = () => {
   const [activeView, setActiveView] = useState('overview');
@@ -104,7 +109,12 @@ const Dashboard = () => {
             className="mt-2"
           >
             <Tab value="overview" text="Overview" />
+            <Tab value="demo" text="Live Demo" />
+            <Tab value="wallet" text="Web3 Wallet" />
+            <Tab value="problems" text="Real Solutions" />
+            <Tab value="yield" text="DeFi Yields" />
             <Tab value="analytics" text="Analytics" />
+            <Tab value="hackathon" text="Live Status" />
           </TabList>
         </TabGroup>
       </div>
@@ -145,6 +155,26 @@ const Dashboard = () => {
               <NextPayoutCard nextPayout={nextPayout} />
             </div>
           </div>
+        </>
+      ) : activeView === 'demo' ? (
+        <>
+          <DemoRealWorldIntegration />
+        </>
+      ) : activeView === 'wallet' ? (
+        <>
+          <Web3WalletManager />
+        </>
+      ) : activeView === 'problems' ? (
+        <>
+          <RealWorldSolutions />
+        </>
+      ) : activeView === 'yield' ? (
+        <>
+          <CurveYieldDashboard groupId={1} />
+        </>
+      ) : activeView === 'hackathon' ? (
+        <>
+          <HackathonLiveStatus />
         </>
       ) : (
         <>
